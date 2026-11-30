@@ -1,0 +1,309 @@
+/* Galactic Viking: page styles. The game fills the window; settings slide in.
+   One border, one radius and one button style are shared by everything.
+   Outside the game (page, top bar, settings) is plain black and grey; the
+   game frame redefines the same variables with its own colours. */
+
+:root {
+  --bg: #0b0b0b;
+  --surface: #171717;
+  --line: #303030;        /* every border and divider */
+  --edge: #000000;        /* the solid "3D" edge under buttons */
+  --text: #ececec;
+  --muted: #8a8a8a;
+  --accent: #dedede;      /* primary actions: light grey */
+  --accent-hover: #ffffff;
+  --accent-edge: #777777;
+  --accent-ink: #111111;
+  --focus: #cfcfcf;
+  --coral: #ff6a3d;
+  --cyan: #3ddcff;
+  --menu-bg: rgba(5, 30, 33, 0.84); /* solid deep-teal tint behind menus */
+  --danger: #ff4b4b;
+
+  --bw: 2px;              /* border width */
+  --radius: 6px;          /* corner radius */
+
+  --pixie: #55c13a;
+  --wallhugger: #d8d8d8;
+  --lightspike: #c0392b;
+  --sentry: #c561b5;
+  --ram: #c98a3c;
+  --player: #5fb0d8;
+
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: var(--sans);    /* one font everywhere; numbers use tabular digits */
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 var(--sans);
+  font-variant-numeric: tabular-nums; /* digits line up, timers don't jiggle */
+}
+
+h1, h2 { margin: 0; font-weight: 700; }
+
+:focus-visible { outline: var(--bw) solid var(--focus); outline-offset: 2px; }
+
+/* ---------- Controls: buttons, inputs, selects ---------- */
+
+.btn {
+  padding: 5px 12px;
+  border: var(--bw) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--edge);
+  transition: transform 80ms ease, box-shadow 80ms ease, border-color 80ms ease;
+}
+.btn:hover { border-color: var(--muted); transform: translateY(-1px); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 3px 0 var(--accent-edge); }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.primary:active { box-shadow: 0 1px 0 var(--accent-edge); }
+
+.btn.large { padding: 0.5em 1.5em; font-size: clamp(14px, 1.8cqw, 22px); }
+
+#btn-sound[aria-pressed="false"] { color: var(--muted); }
+#btn-settings[aria-expanded="true"] { border-color: var(--muted); color: #fff; }
+
+input[type="text"], select, input[type="color"] {
+  border: var(--bw) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+}
+input[type="text"] { width: 15ch; padding: 4px 8px; font: 13px var(--mono); }
+select { width: 100%; padding: 4px 6px; font: inherit; }
+input[type="text"]:hover, select:hover { border-color: var(--muted); }
+
+input[type="range"] { width: 100%; margin: 2px 0; accent-color: var(--accent); }
+input[type="checkbox"] { accent-color: var(--accent); margin: 0; }
+
+/* ---------- Top bar ---------- */
+
+.topbar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 8px 16px 10px;
+  border-bottom: var(--bw) solid var(--line);
+}
+.topbar h1 { font-size: 16px; letter-spacing: 0.01em; margin-right: auto; }
+
+.seed, .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.seed label { color: var(--muted); }
+
+/* ---------- The game: largest 16:9 box that fits the window ---------- */
+
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  container-type: size;
+}
+
+.canvas-frame {
+  position: relative;
+  width: min(calc(100cqw - 4px), calc((100cqh - 4px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 var(--bw) var(--line); /* the frame's border, outside the canvas */
+  overflow: hidden;
+  container-type: inline-size; /* overlay text scales with the game */
+}
+
+canvas { display: block; width: 100%; height: 100%; }
+canvas:focus-visible { outline: none; }
+
+/* In fullscreen there's nothing else to look at: drop the frame. */
+:fullscreen .stage { padding: 0; }
+:fullscreen .canvas-frame { border-radius: 0; box-shadow: none; }
+
+/* ---------- Screens over the game ---------- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px;
+  text-align: center;
+  background: var(--menu-bg);
+
+  /* Inside the game: the colourful set of the shared variables. */
+  --surface: #142022;
+  --line: #2b4144;
+  --edge: #030808;
+  --text: #eef5f3;
+  --muted: #8ea5a6;
+  --accent: #ffd23f;      /* sunny yellow: primary actions */
+  --accent-hover: #ffdd6b;
+  --accent-edge: #b98300;
+  --accent-ink: #231a00;
+  --focus: var(--cyan);
+  color: var(--text);
+}
+.overlay[hidden] { display: none; }
+#ov-title { background: rgba(5, 30, 33, 0.7); }
+
+/* Every menu title: heavy white type with the same hard coral shadow. */
+.overlay h2 {
+  font-size: clamp(24px, 7cqw, 88px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: #fff;
+  text-shadow: 0.06em 0.06em 0 var(--coral);
+}
+.overlay h2.rip { color: var(--danger); }
+
+.overlay .sub { margin: 0; color: #cfcfcf; font-size: clamp(13px, 1.6cqw, 19px); }
+.hint-key { margin: 0; color: var(--cyan); font: 600 clamp(11px, 1.25cqw, 15px) var(--mono); }
+/* The font shorthand resets digit style, so restore tabular digits. */
+input[type="text"], .hint-key, .keys td, .field output { font-variant-numeric: tabular-nums; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+/* Results sit in the same bordered box style as everything else. */
+.results {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 28px;
+  margin: 0;
+  padding: 0.6em 1.2em;
+  border: var(--bw) solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(3, 14, 16, 0.6);
+  text-align: left;
+  font-size: clamp(12px, 1.5cqw, 17px);
+}
+.results dt { color: #b9cfcc; }
+.results dd { margin: 0; font-family: var(--mono); font-weight: 700; color: var(--accent); text-align: right; }
+
+@container (max-width: 560px) {
+  .overlay { gap: 6px; padding: 8px; }
+  .overlay .sub, .hint-key { display: none; }
+  .results dt:nth-of-type(n + 3), .results dd:nth-of-type(n + 3) { display: none; }
+}
+
+/* ---------- Settings panel (slides in from the right) ---------- */
+
+.panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  width: min(330px, 100vw);
+  overflow-y: auto;
+  padding: 10px 18px 24px;
+  background: var(--surface);
+  border-left: var(--bw) solid var(--line);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 180ms ease, visibility 0s linear 180ms;
+}
+body.panel-open .panel { transform: none; visibility: visible; transition: transform 180ms ease; }
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: var(--bw) solid var(--line);
+}
+.panel-head h2 { font-size: 15px; }
+
+.panel section, .panel details {
+  padding: 14px 0 16px;
+  border-bottom: var(--bw) solid var(--line);
+}
+.panel section h2, .panel summary { margin-bottom: 10px; font-size: 13px; font-weight: 700; color: var(--text); }
+.panel summary { margin-bottom: 0; cursor: pointer; }
+.panel details[open] summary { margin-bottom: 10px; }
+
+.keys { width: 100%; border-collapse: collapse; color: #bdbdbd; }
+.keys th { width: 1%; padding: 2px 12px 2px 0; color: var(--muted); font-weight: 400; text-align: left; white-space: nowrap; vertical-align: top; }
+.keys td { padding: 2px 0; font: 12.5px var(--mono); }
+
+.field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 8px;
+  margin-bottom: 8px;
+}
+.field label { color: #cfcfcf; }
+.field output { font: 13px var(--mono); color: var(--muted); }
+.field input[type="range"] { grid-column: 1 / -1; }
+.field.select { grid-template-columns: 1fr 1fr; }
+
+.check { display: flex; align-items: center; gap: 8px; margin: 6px 0; cursor: pointer; }
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+
+.sw { display: inline-block; width: 8px; height: 8px; flex: none; border-radius: 2px; }
+.sw.pixie { background: var(--pixie); }
+.sw.wallhugger { background: var(--wallhugger); }
+.sw.lightspike { background: var(--lightspike); }
+.sw.sentry { background: var(--sentry); }
+.sw.ram { background: var(--ram); }
+.sw.player { background: var(--player); }
+
+.colors { display: flex; gap: 16px; margin-top: 4px; }
+.colors label { display: flex; align-items: center; gap: 6px; color: #cfcfcf; }
+.colors input[type="color"] { width: 34px; height: 24px; padding: 1px; cursor: pointer; }
+.colors input:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.note { margin: 6px 0 8px; font-size: 12.5px; color: var(--muted); }
+
+.fixes { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: 13px; }
+.fixes div { display: contents; }
+.fixes dt { color: #cfcfcf; }
+.fixes dd { margin: 0; font-family: var(--mono); color: var(--muted); text-align: right; }
+
+.table-wrap { overflow-x: auto; }
+
+table.status { width: 100%; border-collapse: collapse; font-size: 12px; }
+.status th { padding: 3px 6px 3px 0; color: var(--muted); font-weight: 400; text-align: left; border-bottom: var(--bw) solid var(--line); }
+.status td { padding: 4px 6px 4px 0; vertical-align: top; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.status td:first-child .sw { margin-right: 6px; }
+.status tr.is-player td { color: #fff; font-weight: 600; }
+
+.hp { width: 40px; height: 3px; margin-bottom: 3px; background: var(--line); }
+.hp i { display: block; height: 100%; background: #b5b5b5; }
+
+.tags span { display: block; }
+.tags .ready { color: #d0d0d0; }
+.tags .cooling, .tags .muted { color: var(--muted); }
+.tags .mod { color: var(--accent); }
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 640px) {
+  .topbar { padding: 8px 10px; gap: 6px 10px; }
+  .topbar h1 { width: 100%; }
+  .stage { padding: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .panel, body.panel-open .panel { transition: none; }
+}

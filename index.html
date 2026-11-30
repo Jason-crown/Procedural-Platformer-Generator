@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Galactic Viking</title>
+  <meta name="description" content="A procedurally generated platformer: a sword-swinging Viking races through seed-generated space caverns to an exit portal." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Galactic Viking</h1>
+    <form class="seed" onsubmit="return false">
+      <label for="seed">Seed</label>
+      <input id="seed" type="text" spellcheck="false" autocomplete="off" />
+      <button id="btn-generate" class="btn primary" type="button">Build</button>
+      <button id="btn-random" class="btn" type="button">Random</button>
+    </form>
+    <div class="tools">
+      <button id="btn-sound" class="btn" type="button" aria-pressed="true" title="Sound on (M)">Sound on</button>
+      <button id="btn-settings" class="btn" type="button" aria-expanded="false" aria-controls="panel">Settings</button>
+      <button id="btn-fullscreen" class="btn" type="button">Fullscreen</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="canvas-frame">
+      <canvas id="game" tabindex="0" aria-label="Game view"></canvas>
+
+      <div class="overlay" id="ov-title">
+        <h2>Galactic Viking</h2>
+        <p class="sub">Reach the portal as fast as you can.</p>
+        <button class="btn primary large" id="btn-play" type="button">Play</button>
+        <p class="hint-key">Arrows or WASD move · Space jump · F sword · Q dash</p>
+      </div>
+
+      <div class="overlay" id="ov-pause" hidden>
+        <h2>Paused</h2>
+        <button class="btn primary large" id="btn-resume" type="button">Resume</button>
+        <p class="hint-key">Esc</p>
+      </div>
+
+      <div class="overlay" id="ov-cleared" hidden>
+        <h2>You win!</h2>
+        <p class="sub" id="cleared-sub"></p>
+        <dl class="results">
+          <dt>Time</dt><dd id="res-time"></dd>
+          <dt>Best</dt><dd id="res-best"></dd>
+          <dt>Enemies</dt><dd id="res-kills"></dd>
+          <dt>Score</dt><dd id="res-score"></dd>
+        </dl>
+        <div class="actions">
+          <button class="btn primary large" id="btn-next" type="button">Next level</button>
+          <button class="btn large" id="btn-replay" type="button">Replay</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="ov-dead" hidden>
+        <h2 class="rip">RIP</h2>
+        <p class="sub" id="dead-sub"></p>
+        <div class="actions">
+          <button class="btn primary large" id="btn-retry" type="button">Retry</button>
+          <button class="btn large" id="btn-newseed" type="button">New seed</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="panel" id="panel" aria-label="Settings">
+    <div class="panel-head">
+      <h2>Settings</h2>
+      <button class="btn" id="btn-close-panel" type="button">Close</button>
+    </div>
+
+    <section>
+      <h2>Controls</h2>
+      <table class="keys">
+        <tbody>
+          <tr><th>Move</th><td>A D / ← →</td></tr>
+          <tr><th>Jump</th><td>Space, again in the air or off a wall</td></tr>
+          <tr><th>Sword</th><td>F or K, aim with W S / ↑ ↓</td></tr>
+          <tr><th>Dash</th><td>Q or P</td></tr>
+          <tr><th>Drop through</th><td>S / ↓</td></tr>
+          <tr><th>Pause</th><td>Esc</td></tr>
+          <tr><th>Retry / new seed</th><td>R / N</td></tr>
+          <tr><th>Mute / debug</th><td>M / B</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Map</h2>
+      <div class="field"><label for="mapCols">Width (rooms)</label><output for="mapCols"></output>
+        <input id="mapCols" type="range" min="2" max="7" step="1" /></div>
+      <div class="field"><label for="mapRows">Height (rooms)</label><output for="mapRows"></output>
+        <input id="mapRows" type="range" min="2" max="7" step="1" /></div>
+      <div class="field"><label for="roomWidth">Room width (tiles)</label><output for="roomWidth"></output>
+        <input id="roomWidth" type="range" min="18" max="32" step="2" /></div>
+      <div class="field"><label for="roomHeight">Room height (tiles)</label><output for="roomHeight"></output>
+        <input id="roomHeight" type="range" min="12" max="20" step="1" /></div>
+      <div class="field"><label for="roughness">Roughness</label><output for="roughness"></output>
+        <input id="roughness" type="range" min="0" max="1" step="0.05" /></div>
+      <div class="field"><label for="trenches">Plasma trenches</label><output for="trenches"></output>
+        <input id="trenches" type="range" min="0" max="1" step="0.05" /></div>
+      <div class="field"><label for="platforms">Platforms</label><output for="platforms"></output>
+        <input id="platforms" type="range" min="0" max="1" step="0.05" /></div>
+      <div class="field"><label for="spikes">Spikes</label><output for="spikes"></output>
+        <input id="spikes" type="range" min="0" max="1" step="0.05" /></div>
+      <label class="check"><input id="bonusRooms" type="checkbox" /> Bonus rooms</label>
+    </section>
+
+    <section>
+      <h2>Viking</h2>
+      <div class="field"><label for="playerHealth">Health</label><output for="playerHealth"></output>
+        <input id="playerHealth" type="range" min="50" max="300" step="10" /></div>
+      <div class="field"><label for="playerStrength">Sword strength</label><output for="playerStrength"></output>
+        <input id="playerStrength" type="range" min="5" max="40" step="5" /></div>
+    </section>
+
+    <section>
+      <h2>Enemies</h2>
+      <div class="field"><label for="enemyDensity">Amount</label><output for="enemyDensity"></output>
+        <input id="enemyDensity" type="range" min="0" max="1" step="0.05" /></div>
+      <div class="field select">
+        <label for="difficulty">Difficulty</label>
+        <select id="difficulty">
+          <option value="easy">Easy</option>
+          <option value="normal">Normal</option>
+          <option value="hard">Hard</option>
+        </select>
+      </div>
+      <div class="checks" role="group" aria-label="Enemy types">
+        <label class="check"><input type="checkbox" name="enemy" value="pixie" /><i class="sw pixie"></i>Pixie</label>
+        <label class="check"><input type="checkbox" name="enemy" value="wallhugger" /><i class="sw wallhugger"></i>Wall Hugger</label>
+        <label class="check"><input type="checkbox" name="enemy" value="lightspike" /><i class="sw lightspike"></i>Light Spike</label>
+        <label class="check"><input type="checkbox" name="enemy" value="sentry" /><i class="sw sentry"></i>Star Sentry</label>
+        <label class="check"><input type="checkbox" name="enemy" value="ram" /><i class="sw ram"></i>Comet Ram</label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Colours</h2>
+      <div class="field select">
+        <label for="colorMode">Map colours</label>
+        <select id="colorMode">
+          <option value="random">Random each level</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div class="colors">
+        <label><input id="fillColor" type="color" /> Fill</label>
+        <label><input id="strokeColor" type="color" /> Outline</label>
+      </div>
+    </section>
+
+    <details>
+      <summary>Generator</summary>
+      <label class="check"><input id="postProcess" type="checkbox" /> Repair rooms after generation</label>
+      <label class="check"><input id="debug" type="checkbox" /> Debug view</label>
+      <p class="note" id="map-summary"></p>
+      <dl id="fixes" class="fixes"></dl>
+    </details>
+
+    <details>
+      <summary>Status table</summary>
+      <p class="note" id="table-summary"></p>
+      <div class="table-wrap">
+        <table class="status">
+          <thead><tr><th>Entity</th><th>Health</th><th>Abilities</th><th>Modifiers</th></tr></thead>
+          <tbody id="status-rows"></tbody>
+        </table>
+      </div>
+    </details>
+  </aside>
+
+  <!-- Load order matters: each file uses classes defined by the ones above it. -->
+  <script src="js/config.js"></script>
+  <script src="js/rng.js"></script>
+  <script src="js/room.js"></script>
+  <script src="js/level.js"></script>
+  <script src="js/status.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/enemies.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "folders": [
+    { "name": "Galactic Viking", "path": "." }
+  ],
+  "settings": {
+    "editor.tabSize": 2,
+    "liveServer.settings.root": "/",
+    "files.exclude": { "**/.DS_Store": true }
+  },
+  "extensions": {
+    "recommendations": ["ritwickdey.LiveServer"]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Open game in Chrome (debugger attached)",
+        "type": "chrome",
+        "request": "launch",
+        "file": "${workspaceFolder}/index.html"
+      },
+      {
+        "name": "Open game in Edge (debugger attached)",
+        "type": "msedge",
+        "request": "launch",
+        "file": "${workspaceFolder}/index.html"
+      }
+    ]
+  }
+}
