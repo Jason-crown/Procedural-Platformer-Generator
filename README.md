@@ -186,5 +186,3 @@ panel shows the live table, nearest entities first.
   tiles it changed, and call it from `postProcess()`.
 - Touch controls for phones (the page fits a phone screen, but you still need
   a keyboard to play).
-#   P r o c e d u r a l - P l a t f o r m e r - G e n e r a t o r  
- 
